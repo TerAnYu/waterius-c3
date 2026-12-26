@@ -29,15 +29,15 @@ jobs:
         run: pip install platformio
 
       - name: Build firmware
-        run: pio run
+        run: python -m platformio run
 
       - name: Build LittleFS image
-        run: pio run -t buildfs
+        run: python -m platformio run -t buildfs
 
       - name: Extract version info
         id: version
         run: |
-          FW=$(grep -oP 'FIRMWARE_VERSION=\\"\\K[^"]+' platformio.ini)
+          FW=$(python -c "t=open('platformio.ini').read(); s=t.find('FIRMWARE_VERSION=')+len('FIRMWARE_VERSION=')+2; e=t.find('\\\\',s); print(t[s:e])")
           WEB=$(python -c "import json; print(json.load(open('data/version.json'))['web'])")
           echo "firmware=${FW}" >> "$GITHUB_OUTPUT"
           echo "web=${WEB}" >> "$GITHUB_OUTPUT"
