@@ -102,13 +102,29 @@ function drawChart(canvas, historyData, counterNames, enabledCounters, sensorBin
         // Channel 0 is at top, channel N-1 is at bottom
         const bandTop = pad.top + idx * bandHeight;
         const bandBottom = pad.top + (idx + 1) * bandHeight;
+
+        // Temperature scale for this channel's band (dashed temp line).
+        // t[] is indexed by COUNTER index.
+        let tMin = Infinity, tMax = -Infinity;
+        historyData.forEach(function(r) {
+            const t = r.t && r.t[c];
+            if (t !== null && t !== undefined && t > -100) {
+                if (t < tMin) tMin = t;
+                if (t > tMax) tMax = t;
+            }
+        });
+        if (tMin === Infinity) { tMin = 0; tMax = 1; }
+        const tSpan = (tMax - tMin) || 1;
+
         channelScales[c] = {
             min: min,
             max: max + range * 0.1,
             range: range * 1.1 || 1,
             bandTop: bandTop,
             bandBottom: bandBottom,
-            bandHeight: bandHeight
+            bandHeight: bandHeight,
+            tMin: tMin - tSpan * 0.1,
+            tRange: tSpan * 1.2
         };
     });
 
@@ -194,7 +210,8 @@ function drawChart(canvas, historyData, counterNames, enabledCounters, sensorBin
                 const t = r.t && r.t[c];
                 if (t === null || t === undefined || t <= -100) return;
                 const x = pad.left + (idx / (historyData.length - 1 || 1)) * plotW;
-                const y = pad.top + plotH - ((t - yMin) / (yMax - yMin)) * plotH;
+                // Map temperature into this channel's own band
+                const y = scale.bandBottom - ((t - scale.tMin) / scale.tRange) * scale.bandHeight;
 
                 chartState.points.push({
                     x: x, y: y,
@@ -384,7 +401,7 @@ function drawChartFromState(state) {
     const channelScales = state.channelScales || {};
     channels.forEach(function(c, colorIdx) {
         const color = colors[c] || COUNTER_COLORS[colorIdx % COUNTER_COLORS.length];
-        const scale = channelScales[c] || { min: 0, max: 1, range: 1, bandTop: pad.top, bandBottom: pad.top + plotH, bandHeight: plotH };
+        const scale = channelScales[c] || { min: 0, max: 1, range: 1, bandTop: pad.top, bandBottom: pad.top + plotH, bandHeight: plotH, tMin: 0, tRange: 1 };
         ctx.beginPath();
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
@@ -417,7 +434,8 @@ function drawChartFromState(state) {
                 const t = r.t && r.t[c];
                 if (t === null || t === undefined || t <= -100) return;
                 const x = pad.left + (idx / (historyData.length - 1 || 1)) * plotW;
-                const y = pad.top + plotH - ((t - yMin) / (yMax - yMin)) * plotH;
+                // Map temperature into this channel's own band
+                const y = scale.bandBottom - ((t - scale.tMin) / scale.tRange) * scale.bandHeight;
                 if (!started) { ctx.moveTo(x, y); started = true; }
                 else ctx.lineTo(x, y);
             });

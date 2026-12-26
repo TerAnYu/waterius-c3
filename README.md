@@ -125,7 +125,7 @@ GPIO-пины настраиваются через веб-интерфейс (�
 - **Firmware version** — задаётся в `platformio.ini` (`FIRMWARE_VERSION`)
 - **Web version** — хранится в `data/version.json` на LittleFS
 
-Отображаются в заголовке: `FW: v0.0.99 Web: v0.0.72`
+Отображаются в заголовке: `FW: v0.0.107 Web: v0.0.78`
 
 ## Сборка
 
