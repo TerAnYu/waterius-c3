@@ -1,0 +1,55 @@
+name: Build Firmware
+
+on:
+  push:
+    paths:
+      - 'platformio.ini'
+      - 'data/**'
+      - 'src/**'
+      - 'partitions_custom.csv'
+  pull_request:
+    paths:
+      - 'platformio.ini'
+      - 'data/**'
+      - 'src/**'
+      - 'partitions_custom.csv'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Build LittleFS image
+        run: pio run -t buildfs
+
+      - name: Extract version info
+        id: version
+        run: |
+          FW=$(grep -oP 'FIRMWARE_VERSION=\\"\\K[^"]+' platformio.ini)
+          WEB=$(python -c "import json; print(json.load(open('data/version.json'))['web'])")
+          echo "firmware=${FW}" >> "$GITHUB_OUTPUT"
+          echo "web=${WEB}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-v${{ steps.version.outputs.firmware }}
+          path: .pio/build/esp32-c3/firmware.bin
+
+      - name: Upload LittleFS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlefs-v${{ steps.version.outputs.web }}
+          path: .pio/build/esp32-c3/littlefs.bin
