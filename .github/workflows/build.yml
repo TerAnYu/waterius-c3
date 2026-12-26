@@ -16,6 +16,9 @@ on:
       - 'partitions_custom.csv'
       - '.github/workflows/**'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
