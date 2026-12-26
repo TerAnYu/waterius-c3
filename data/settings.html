@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+    <title>Waterius-C3 — Настройки</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Waterius-C3 <span id="fwVersion" class="fw-version"></span><span id="webVersion" class="fw-version" style="background:#e8f0fe;color:#5cb85c"></span><span id="deviceTime" class="fw-version" style="background:#f0f0f0;color:#333;margin-left:8px"></span></h1>
+            <nav>
+                <a href="/">Данные</a>
+                <a href="/settings.html" class="active">Настройки</a>
+                <button id="logoutBtn" class="btn-link" style="display:none">Выход</button>
+            </nav>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="counters">Счётчики</button>
+            <button class="tab" data-tab="wifi">WiFi</button>
+            <button class="tab" data-tab="sensors">Датчики</button>
+            <button class="tab" data-tab="security">Безопасность</button>
+            <button class="tab" data-tab="system">Система</button>
+            <button class="tab" data-tab="ota">OTA</button>
+        </div>
+
+        <!-- Counters Tab -->
+        <div class="tab-content active" id="tab-counters">
+            <h2>Настройки счётчиков</h2>
+            <div id="counterSettings"></div>
+            <button id="addCounter" class="btn">+ Добавить счётчик</button>
+            <button id="saveCounters" class="btn btn-primary">Сохранить</button>
+            <button id="resetCounters" class="btn btn-danger">Сбросить все счётчики</button>
+            <span id="saveCountersStatus" class="save-status"></span>
+        </div>
+
+        <!-- WiFi Tab -->
+        <div class="tab-content" id="tab-wifi">
+            <h2>Настройки WiFi</h2>
+            <div class="form-group">
+                <label>Текущая сеть: <strong id="currentSSID">--</strong></label>
+            </div>
+            <div class="form-group">
+                <label>Режим: <strong id="wifiMode">--</strong></label>
+            </div>
+            <div class="form-group">
+                <label>MAC-адрес: <strong id="wifiMac" style="font-family:monospace">--</strong></label>
+            </div>
+            <button id="scanWifi" class="btn">Сканировать сети</button>
+            <div id="wifiList" class="wifi-list"></div>
+
+            <h3>Подключиться к сети</h3>
+            <form id="wifiForm">
+                <div class="form-group">
+                    <label for="wifiSSID">SSID</label>
+                    <input type="text" id="wifiSSID" required>
+                </div>
+                <div class="form-group">
+                    <label for="wifiPassword">Пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="wifiPassword">
+                        <button type="button" class="password-toggle" onclick="togglePassword('wifiPassword', this)">&#x1F441;</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="display:none" id="wifiConnectBtn">Подключиться</button>
+                <button type="button" id="testWifi" class="btn">Тестировать</button>
+                <span id="wifiStatus" class="save-status"></span>
+            </form>
+            <div id="wifiTestResult" style="display:none;margin-top:16px;padding:12px;background:#f0f8f0;border-radius:8px">
+                <p id="wifiTestMsg"></p>
+                <button id="wifiTestConnect" class="btn btn-primary" style="display:none">Подключиться</button>
+            </div>
+        </div>
+
+        <!-- Sensors Tab -->
+        <div class="tab-content" id="tab-sensors">
+            <h2>Датчики DS18B20</h2>
+            <p>Обнаруженные датчики и их привязка к счётчикам:</p>
+            <div id="sensorBindings"></div>
+            <button id="scanSensors" class="btn">Сканировать датчики</button>
+            <button id="saveSensors" class="btn btn-primary">Сохранить привязки</button>
+            <span id="saveSensorsStatus" class="save-status"></span>
+        </div>
+
+        <!-- Security Tab -->
+        <div class="tab-content" id="tab-security">
+            <h2>Безопасность</h2>
+            <form id="securityForm">
+                <div class="form-group">
+                    <label for="newLogin">Логин</label>
+                    <input type="text" id="newLogin">
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Новый пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="newPassword" placeholder="Оставьте пустым, чтобы не менять">
+                        <button type="button" class="password-toggle" onclick="togglePassword('newPassword', this)">&#x1F441;</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Подтвердите пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirmPassword">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', this)">&#x1F441;</button>
+                    </div>
+                </div>
+                <div id="securityError" class="error" style="display:none"></div>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <span id="securityStatus" class="save-status"></span>
+            </form>
+        </div>
+
+        <!-- System Tab -->
+        <div class="tab-content" id="tab-system">
+            <h2>Система</h2>
+            <div id="systemInfo"></div>
+            <h3>История</h3>
+            <div class="form-group">
+                <label for="histInterval">Интервал записи (сек):</label>
+                <input type="number" id="histInterval" min="60" max="3600" value="300">
+            </div>
+            <h3>NTP</h3>
+            <div class="form-group">
+                <label for="ntpServer">NTP сервер:</label>
+                <input type="text" id="ntpServer" value="pool.ntp.org" placeholder="pool.ntp.org">
+            </div>
+            <div class="form-group" style="display:flex;gap:16px">
+                <div style="flex:1">
+                    <label for="ntpInterval">Интервал синхронизации (сек):</label>
+                    <input type="number" id="ntpInterval" min="10" max="86400" value="60">
+                </div>
+                <div style="flex:1">
+                    <label for="ntpOffset">Смещение UTC (сек):</label>
+                    <input type="number" id="ntpOffset" min="-43200" max="50400" value="0">
+                </div>
+            </div>
+            <button id="ntpSync" class="btn">Синхронизировать время</button>
+            <button id="saveSystem" class="btn btn-primary">Сохранить</button>
+            <h3>Очистка истории</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <select id="clearHistoryPeriod" style="background:#0d1117;border:1px solid #30363d;color:#c9d1d9;padding:8px 12px;border-radius:8px">
+                    <option value="0">Всю историю</option>
+                    <option value="1">Старше 1 часа</option>
+                    <option value="24" selected>Старше 24 часов</option>
+                    <option value="168">Старше 7 дней</option>
+                    <option value="720">Старше 30 дней</option>
+                </select>
+                <button id="clearHistory" class="btn btn-danger">Очистить историю</button>
+            </div>
+            <br>
+            <span id="ntpSyncStatus" class="save-status"></span>
+            <span id="systemStatus" class="save-status"></span>
+            <hr style="margin:24px 0;border-color:#30363d">
+            <h3>Перезагрузка</h3>
+            <p>Перезагрузить устройство без сброса настроек.</p>
+            <button id="rebootDevice" class="btn btn-warning">Перезагрузить</button>
+            <span id="rebootStatus" class="save-status"></span>
+            <hr style="margin:24px 0;border-color:#30363d">
+            <h3>Сброс настроек</h3>
+            <p>Полный сброс всех настроек (WiFi, счётчики, датчики, авторизация) к заводским значениям.</p>
+            <button id="factoryReset" class="btn btn-danger">Сбросить все настройки</button>
+            <span id="resetStatus" class="save-status"></span>
+        </div>
+
+        <!-- OTA Tab -->
+        <div class="tab-content" id="tab-ota">
+            <h2>Обновление (OTA)</h2>
+            <p>Текущая версия: прошивка <strong id="otaCurrentVersion">--</strong>, веб <strong id="otaCurrentWebVersion">--</strong></p>
+            <div class="wiring-note" style="margin-bottom:16px">
+                ⚠️ Не отключайте питание во время обновления!
+            </div>
+            <div class="form-group">
+                <label for="otaFwFile">Прошивка (firmware.bin):</label>
+                <input type="file" id="otaFwFile" accept=".bin">
+            </div>
+            <div class="form-group">
+                <label for="otaFsFile">Веб-интерфейс (littlefs.bin):</label>
+                <input type="file" id="otaFsFile" accept=".bin">
+            </div>
+            <div id="otaProgress" style="display:none;margin-bottom:16px">
+                <div style="background:#21262d;border-radius:8px;overflow:hidden;height:24px">
+                    <div id="otaProgressBar" style="background:#4a90d9;height:100%;width:0%;transition:width 0.3s"></div>
+                </div>
+                <p id="otaProgressText" style="margin-top:8px;font-size:0.9em;color:#8b949e"></p>
+            </div>
+            <button id="otaUpload" class="btn btn-primary">Обновить и перезагрузить</button>
+            <span id="otaStatus" class="save-status"></span>
+        </div>
+    </div>
+    <script src="/app.js"></script>
+    <script src="/settings.js"></script>
+</body>
+</html>

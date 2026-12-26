@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waterius-C3 — Прошивка для ESP32-C3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.7;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 50%, #112035 100%);
+            border-bottom: 1px solid #21262d;
+            padding: 60px 20px 50px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.8em;
+            color: #58a6ff;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero .subtitle {
+            font-size: 1.2em;
+            color: #8b949e;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero .badges {
+            margin-top: 20px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .badge-blue { background: #1f3a5f; color: #58a6ff; }
+        .badge-green { background: #1a3a2a; color: #3fb950; }
+        .badge-purple { background: #2a1f3f; color: #bc8cff; }
+        .badge-orange { background: #3a2a1a; color: #d29922; }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .toc {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 40px;
+        }
+
+        .toc h2 {
+            font-size: 1em;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .toc a {
+            color: #58a6ff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: block;
+            transition: background 0.2s;
+            font-size: 0.95em;
+        }
+
+        .toc a:hover { background: #21262d; }
+
+        section { margin-bottom: 48px; }
+
+        h2 {
+            font-size: 1.6em;
+            color: #f0f6fc;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #21262d;
+        }
+
+        h3 {
+            font-size: 1.2em;
+            color: #e6edf3;
+            margin: 24px 0 12px;
+        }
+
+        p { margin-bottom: 14px; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .feature-card {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .feature-card:hover { border-color: #58a6ff; }
+
+        .feature-card .icon { font-size: 1.8em; margin-bottom: 8px; }
+        .feature-card h4 { color: #e6edf3; margin-bottom: 6px; }
+        .feature-card p { color: #8b949e; font-size: 0.9em; margin: 0; }
+
+        .meter-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meter-list li {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .meter-list .meter-icon { font-size: 1.4em; }
+        .meter-list .meter-name { color: #e6edf3; font-weight: 500; }
+        .meter-list .meter-type { color: #8b949e; font-size: 0.85em; margin-left: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            background: #161b22;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #21262d;
+        }
+
+        th {
+            background: #1c2128;
+            color: #8b949e;
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-top: 1px solid #21262d;
+        }
+
+        td code {
+            background: #1f2937;
+            color: #58a6ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        pre code {
+            color: #c9d1d9;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.7em;
+            color: #484f58;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        code {
+            background: #1f2937;
+            color: #58a6ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.88em;
+        }
+
+        .comment { color: #8b949e; }
+        .cmd { color: #3fb950; }
+        .flag { color: #d29922; }
+
+        .steps {
+            counter-reset: step;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .steps li {
+            counter-increment: step;
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 16px 16px 16px 56px;
+            position: relative;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 16px;
+            top: 14px;
+            width: 28px;
+            height: 28px;
+            background: #1f3a5f;
+            color: #58a6ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+
+        .wiring-block {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 24px;
+            margin: 16px 0;
+        }
+
+        .wiring-block pre {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .wiring-block pre code { color: #8b949e; }
+
+        .wiring-note {
+            color: #d29922;
+            font-size: 0.9em;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #2a2000;
+            border-radius: 8px;
+            border-left: 3px solid #d29922;
+        }
+
+        .file-tree {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 24px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85em;
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .file-tree .dir { color: #58a6ff; }
+        .file-tree .file { color: #c9d1d9; }
+        .file-tree .desc { color: #484f58; }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid #21262d;
+            color: #484f58;
+            font-size: 0.9em;
+        }
+
+        footer a { color: #58a6ff; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2em; }
+            .features { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>Waterius-C3</h1>
+    <p class="subtitle">Прошивка для ESP32-C3 — считывание импульсов от счётчиков воды, газа и электричества с веб-интерфейсом, датчиками температуры DS18B20 и графиком истории</p>
+    <div class="badges">
+        <span class="badge badge-blue">ESP32-C3</span>
+        <span class="badge badge-green">Arduino / PlatformIO</span>
+        <span class="badge badge-purple">LittleFS</span>
+        <span class="badge badge-orange">DS18B20</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <nav class="toc">
+        <h2>Содержание</h2>
+        <div class="toc-grid">
+            <a href="#features">Возможности</a>
+            <a href="#meters">Поддерживаемые счётчики</a>
+            <a href="#pinout">Распиновка</a>
+            <a href="#web">Веб-интерфейс</a>
+            <a href="#storage">Хранение данных</a>
+            <a href="#controls">Кнопка BOOT и LED</a>
+            <a href="#build">Сборка</a>
+            <a href="#first-run">Первый запуск</a>
+            <a href="#api">API</a>
+            <a href="#zabbix">Zabbix</a>
+            <a href="#wiring">Подключение счётчиков</a>
+            <a href="#ds18b20">DS18B20</a>
+            <a href="#format">Формат отображения</a>
+            <a href="#structure">Структура проекта</a>
+        </div>
+    </nav>
+
+    <section id="features">
+        <h2>Возможности</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h4>6 каналов счётчиков</h4>
+                <p>Импульсные входы на GPIO 0, 1, 3, 5, 6, 7. Вода, электричество, газ, тепло, температура — любая комбинация.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌡️</div>
+                <h4>DS18B20</h4>
+                <p>Датчики температуры на GPIO 10 (OneWire). Привязка к любому счётчику по серийному номеру.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌐</div>
+                <h4>Веб-интерфейс</h4>
+                <p>Показания, литры для воды, температура. Настройки через браузер. Адаптивный дизайн.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📈</div>
+                <h4>Интерактивный график</h4>
+                <p>Каждый счётчик в своей полосе. Tooltip при наведении. Настраиваемые цвета. Рост виден даже при малых изменениях.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🕐</div>
+                <h4>NTP</h4>
+                <p>Синхронизация времени. Настраиваемый сервер, интервал, часовой пояс. Метки времени в истории.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📡</div>
+                <h4>OTA</h4>
+                <p>Обновление прошивки и веб-интерфейса через браузер (порт 8080). Загрузка firmware.bin и littlefs.bin.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔒</div>
+                <h4>Авторизация</h4>
+                <p>Логин + пароль. SHA-256 хэш. Cookie-сессии.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📶</div>
+                <h4>WiFi</h4>
+                <p>Сканирование сетей, подключение и тест через веб-интерфейс. Fallback в AP-режим.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔘</div>
+                <h4>Кнопка BOOT</h4>
+                <p>Короткое нажатие — переход в AP-режим с подтверждением миганием (2 мигания), удержание 5 секунд — factory reset (5 миганий).</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💡</div>
+                <h4>LED-индикация</h4>
+                <p>AP-режим: 250/500 мс. STA подключён: 500/500 мс. Индикация подтверждения и сброса.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💾</div>
+                <h4>История</h4>
+                <p>Запись при каждом импульсе с NTP-меткой. LittleFS. Прямой NVS API для надёжного сохранения.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔢</div>
+                <h4>Формат отображения</h4>
+                <p>Настраиваемое количество цифр до/после запятой. Автоматический сброс при переполнении.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🎨</div>
+                <h4>Настраиваемые цвета</h4>
+                <p>Цвет линии на графике для каждого счётчика. Color picker в настройках.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚙️</div>
+                <h4>Система</h4>
+                <p>Factory reset (NVS + LittleFS), перезагрузка, очистка истории (всё или старше N часов). Сброс при переполнении счётчика.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h4>Zabbix</h4>
+                <p>Шаблон с LLD: автоматическое обнаружение счётчиков, показания, импульсы и температура привязанных датчиков. Один HTTP-запрос в минуту.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="meters">
+        <h2>Поддерживаемые счётчики</h2>
+        <ul class="meter-list">
+            <li>
+                <span class="meter-icon">💧</span>
+                <span class="meter-name">Itelma WFK2</span>
+                <span class="meter-type">импульсный выход</span>
+            </li>
+            <li>
+                <span class="meter-icon">💧</span>
+                <span class="meter-name">СОЭБ-Н/1</span>
+                <span class="meter-type">импульсный выход</span>
+            </li>
+            <li>
+                <span class="meter-icon">⚡</span>
+                <span class="meter-name">ЭНЕРГОМЕРА ЦЭ68076К</span>
+                <span class="meter-type">импульсный выход</span>
+            </li>
+            <li>
+                <span class="meter-icon">🔧</span>
+                <span class="meter-name">Любые другие</span>
+                <span class="meter-type">геркон, открытый коллектор, NAMUR</span>
+            </li>
+        </ul>
+    </section>
+
+    <section id="pinout">
+        <h2>Распиновка</h2>
+        <table>
+            <thead>
+                <tr><th>GPIO</th><th>Назначение</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>GPIO 0</code></td><td>Счётчик 0 (по умолчанию — ХВС)</td></tr>
+                <tr><td><code>GPIO 1</code></td><td>Счётчик 1 (по умолчанию — ГВС)</td></tr>
+                <tr><td><code>GPIO 3</code></td><td>Счётчик 2</td></tr>
+                <tr><td><code>GPIO 5</code></td><td>Счётчик 3</td></tr>
+                <tr><td><code>GPIO 6</code></td><td>Счётчик 4</td></tr>
+                <tr><td><code>GPIO 7</code></td><td>Счётчик 5</td></tr>
+                <tr><td><code>GPIO 10</code></td><td>OneWire (DS18B20) — всегда</td></tr>
+            </tbody>
+        </table>
+        <div class="wiring-note">
+            ⚠️ <strong>Безопасные GPIO:</strong> только 0, 1, 3, 5, 6, 7 для счётчиков. GPIO 2, 8, 9 использовать нельзя (проблемы при загрузке). GPIO 10 зарезервирован для OneWire.
+        </div>
+    </section>
+
+    <section id="web">
+        <h2>Веб-интерфейс</h2>
+        <h3>Главная страница</h3>
+        <ul class="meter-list">
+            <li><span class="meter-icon">📊</span><span class="meter-name">Карточки счётчиков</span><span class="meter-type">показания, единицы, литры для воды</span></li>
+            <li><span class="meter-icon">🌡️</span><span class="meter-name">Датчики температуры</span><span class="meter-type">с привязкой к счётчикам</span></li>
+            <li><span class="meter-icon">📈</span><span class="meter-name">Интерактивный график</span><span class="meter-type">tooltip, цвета, stacked</span></li>
+            <li><span class="meter-icon">📶</span><span class="meter-name">Статус</span><span class="meter-type">WiFi (в AP-режиме — «AP mode: Waterius-C3-XXXX (192.168.4.1)»), uptime, память</span></li>
+        </ul>
+        <h3>Настройки</h3>
+        <ul class="meter-list">
+            <li><span class="meter-icon">🔢</span><span class="meter-name">Счётчики</span><span class="meter-type">тип, GPIO, вес, цвет, формат</span></li>
+            <li><span class="meter-icon">🌡️</span><span class="meter-name">Датчики DS18B20</span><span class="meter-type">сканирование, привязка</span></li>
+            <li><span class="meter-icon">📶</span><span class="meter-name">WiFi</span><span class="meter-type">SSID, пароль, hostname, тест</span></li>
+            <li><span class="meter-icon">🕐</span><span class="meter-name">Система</span><span class="meter-type">NTP, время, reset, reboot</span></li>
+        </ul>
+    </section>
+
+    <section id="storage">
+        <h2>Хранение данных</h2>
+        <table>
+            <thead>
+                <tr><th>Данные</th><th>Хранилище</th><th>Сохранение</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Настройки (WiFi, счётчики, NTP)</td><td>NVS</td><td>При изменении</td></tr>
+                <tr><td>Показания счётчиков</td><td>NVS</td><td>Сразу после каждого импульса</td></tr>
+                <tr><td>История показаний</td><td>LittleFS (hist_*.json)</td><td>При каждом импульсе</td></tr>
+            </tbody>
+        </table>
+        <p>NVS использует прямой API с <code>nvs_commit()</code> для гарантированной записи на flash.</p>
+        <p>LittleFS: раздел 1664 KB — веб-интерфейс (~100 KB) и до 200 записей истории (<code>MAX_HISTORY_RECORDS</code>).</p>
+        <h3>Partition Table (partitions_custom.csv, 4 MB flash)</h3>
+        <table>
+            <thead>
+                <tr><th>Partition</th><th>Offset</th><th>Size</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>nvs</td><td>0x9000</td><td>20 KB</td></tr>
+                <tr><td>otadata</td><td>0xE000</td><td>8 KB</td></tr>
+                <tr><td>app0</td><td>0x10000</td><td>1152 KB</td></tr>
+                <tr><td>app1</td><td>0x130000</td><td>1152 KB</td></tr>
+                <tr><td>spiffs (LittleFS)</td><td>0x250000</td><td>1664 KB</td></tr>
+                <tr><td>coredump</td><td>0x3F0000</td><td>64 KB</td></tr>
+            </tbody>
+        </table>
+        <div class="wiring-note">
+            Прошивка занимает ~957 KB — запас ~217 KB (~20%) под новые возможности. Без factory-раздела, только два OTA-слота. После изменения таблицы разделов нужна однократная прошивка по USB (<code>upload_only.cmd</code>): NVS не стирается, LittleFS перезаписывается.
+        </div>
+    </section>
+
+    <section id="controls">
+        <h2>Кнопка BOOT и LED-индикация</h2>
+        <h3>Кнопка BOOT (GPIO 9)</h3>
+        <table>
+            <thead>
+                <tr><th>Действие</th><th>Результат</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Короткое нажатие</td><td>LED <strong>сразу при нажатии</strong> прерывает текущий режим и мигает 1 раз в секунду; после <strong>второго</strong> мигания и отпускания кнопки устройство переключается в AP-режим. Повторное нажатие во время мигания отменяет переключение</td></tr>
+                <tr><td>Удержание 5 секунд</td><td>Отсчёт прерывается, LED мигает 5 раз, затем полный сброс (NVS + LittleFS) и перезагрузка</td></tr>
+                <tr><td>Удержание при включении</td><td>То же, что удержание 5 секунд — factory reset</td></tr>
+            </tbody>
+        </table>
+        <div class="wiring-note">
+            Пока кнопка удерживается, обычные режимы LED подавлены — отображается только отсчёт нажатия.
+        </div>
+        <h3>LED-индикация (GPIO 8)</h3>
+        <table>
+            <thead>
+                <tr><th>Состояние</th><th>Паттерн</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>AP-режим</td><td>короткие вспышки: 250 мс вкл / 500 мс выкл</td></tr>
+                <tr><td>STA, WiFi подключён</td><td>ровное мигание: 500 мс вкл / 500 мс выкл</td></tr>
+                <tr><td>STA, WiFi не подключён</td><td>LED выключен</td></tr>
+                <tr><td>Подтверждение переключения в AP</td><td>1 мигание в секунду (2 мигания)</td></tr>
+                <tr><td>Factory reset</td><td>5 быстрых миганий</td></tr>
+                <tr><td>Подключение клиента к веб-интерфейсу</td><td>непрерывное свечение 0.5 с</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="build">
+        <h2>Сборка</h2>
+        <h3>Требования</h3>
+        <ul class="meter-list">
+            <li><span class="meter-icon">🛠</span><span class="meter-name">PlatformIO</span><span class="meter-type">CLI или VS Code</span></li>
+            <li><span class="meter-icon">🔌</span><span class="meter-name">USB-драйвер</span><span class="meter-type">для ESP32-C3</span></li>
+        </ul>
+        <h3>Команды</h3>
+        <pre><span class="code-label">bash</span><code><span class="comment"># Сборка прошивки</span>
+<span class="cmd">pio</span> run
+
+<span class="comment"># Сборка LittleFS</span>
+<span class="cmd">pio</span> run <span class="flag">--target</span> buildfs
+
+<span class="comment"># Загрузка прошивки через USB</span>
+<span class="cmd">pio</span> run <span class="flag">--target</span> upload
+
+<span class="comment"># Загрузка LittleFS через USB</span>
+<span class="cmd">pio</span> run <span class="flag">--target</span> uploadfs</code></pre>
+        <h3>OTA</h3>
+        <p>Откройте <code>http://&lt;IP&gt;:8080</code>, выберите firmware.bin и/или littlefs.bin, нажмите «Обновить и перезагрузить».</p>
+    </section>
+
+    <section id="first-run">
+        <h2>Первый запуск</h2>
+        <ol class="steps">
+            <li>Загрузите прошивку и LittleFS через USB</li>
+            <li>ESP32-C3 создаст точку доступа <strong>Waterius-C3-XXXX</strong></li>
+            <li>Подключитесь и откройте <code>http://192.168.4.1</code></li>
+            <li>Настройте WiFi (сканирование + подключение)</li>
+            <li>Настройте счётчики (тип, GPIO, вес импульса, формат)</li>
+            <li>Привяжите датчики DS18B20</li>
+            <li>Установите логин и пароль</li>
+            <li>Настройте NTP (сервер, часовой пояс)</li>
+        </ol>
+    </section>
+
+    <section id="api">
+        <h2>API</h2>
+
+        <h3>Публичные (без авторизации)</h3>
+        <table>
+            <thead>
+                <tr><th>Метод</th><th>URL</th><th>Описание</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>GET</code></td><td><code>/api/data</code></td><td>Текущие показания, температура, статус</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/history?hours=24</code></td><td>История показаний</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/debug/nvs</code></td><td>Диагностика NVS</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/debug/history</code></td><td>Диагностика истории</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Защищённые (требуется авторизация)</h3>
+        <table>
+            <thead>
+                <tr><th>Метод</th><th>URL</th><th>Описание</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>POST</code></td><td><code>/api/system/reset</code></td><td>Factory reset (NVS + LittleFS)</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/system/reboot</code></td><td>Перезагрузка</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/history/clear?hours=N</code></td><td>Очистка истории: <code>hours=0</code> или без параметра — вся история; <code>hours=N</code> — записи старше N часов</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/ntp/sync</code></td><td>Синхронизация NTP</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/ota/upload</code></td><td>OTA обновление</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="zabbix">
+        <h2>Интеграция с Zabbix</h2>
+        <p>Шаблон: <code>zabbix/waterius-c3-template.yaml</code> (Zabbix 6.0+).</p>
+        <ol class="steps">
+            <li>Импортируйте шаблон: <strong>Data collection → Templates → Import</strong></li>
+            <li>Привяжите к хосту устройства и задайте макрос <code>{$WATERIUS.URL}</code> (например <code>http://192.168.4.212</code>)</li>
+            <li>Шаблон сам обнаружит счётчики (LLD) и создаст элементы: <strong>показание</strong> (с единицами счётчика), <strong>импульсы</strong>, <strong>температура</strong> (только для счётчиков с привязанным DS18B20), плюс uptime, свободный heap и LittleFS</li>
+        </ol>
+        <p>Технически: один мастер-элемент опрашивает <code>/api/data</code> раз в минуту, все остальные элементы и LLD — зависимые (нагрузка на устройство минимальна). Веб-авторизация на устройстве должна быть выключена (<code>/api/data</code> публичный при <code>auth_required=false</code>).</p>
+        <p>JSON-метаданные: <code>/api/data</code> возвращает для каждого счётчика <code>name</code>, <code>unit</code>, <code>value</code>, <code>impulses</code>, <code>temperature</code> и <code>has_temperature</code>; <code>/api/history</code> — массив <code>counters</code> (все 6 слотов, индексно-совместимый с <code>v[]</code>/<code>t[]</code> записей): <code>index</code>, <code>name</code>, <code>type</code>, <code>enabled</code>, <code>unit</code>, <code>temperature_bound</code>.</p>
+    </section>
+
+    <section id="wiring">
+        <h2>Подключение счётчиков</h2>
+        <p>Импульсный выход счётчика подключается между GPIO и GND. Используется внутренний pull-up резистор ESP32-C3.</p>
+        <div class="wiring-block">
+            <pre><code>Счётчик           ESP32-C3
+────────          ────────
+Импульс  ───────  GPIO (0/1/3/5/6/7)
+GND      ───────  GND</code></pre>
+        </div>
+        <div class="wiring-note">
+            ⚠️ Для счётчиков с выходом «открытый коллектор» может потребоваться внешний pull-up резистор 10 кΩ.
+        </div>
+    </section>
+
+    <section id="ds18b20">
+        <h2>DS18B20</h2>
+        <p>Датчики подключаются к GPIO 10 (OneWire шина). Рекомендуется внешнее питание с подтягивающим резистором 4.7 кΩ.</p>
+        <div class="wiring-block">
+            <pre><code>                 3.3V
+                  │
+                [4.7kΩ]
+                  │
+    ┌─────────────┼──────────── GPIO 10
+    │             │
+  ┌─┴──┐        ┌─┴──┐
+  │DQ  │        │DQ  │
+  │VCC │────────│VCC │── 3.3V
+  │GND │────────│GND │── GND
+  └────┘        └────┘
+DS18B20 #1    DS18B20 #2</code></pre>
+        </div>
+        <p>Датчики привязываются к счётчикам через веб-интерфейс по серийному номеру.</p>
+    </section>
+
+    <section id="format">
+        <h2>Формат отображения</h2>
+        <p>Каждый счётчик имеет настраиваемый формат:</p>
+        <ul class="meter-list">
+            <li><span class="meter-icon">🔢</span><span class="meter-name">Цифр до запятой</span><span class="meter-type">1-10, по умолчанию 6</span></li>
+            <li><span class="meter-icon">🔢</span><span class="meter-name">Цифр после запятой</span><span class="meter-type">0-5, по умолчанию 3</span></li>
+        </ul>
+        <p>Пример: <code>000123.456 м³</code></p>
+        <div class="wiring-note">
+            При достижении максимального значения (например, 999999.999) счётчик сбрасывается в 0.
+        </div>
+    </section>
+
+    <section id="structure">
+        <h2>Структура проекта</h2>
+        <div class="file-tree">
+<span class="dir">waterius-c3/</span>
+├── <span class="file">platformio.ini</span>          <span class="desc">— конфигурация, версии</span>
+├── <span class="file">partitions_custom.csv</span>   <span class="desc">— таблица разделов (app 1152 KB x2, LittleFS 1664 KB)</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="file">main.cpp</span>            <span class="desc">— точка входа</span>
+│   ├── <span class="file">config.h/cpp</span>        <span class="desc">— настройки (прямой NVS API)</span>
+│   ├── <span class="file">pulse_counter.h/cpp</span> <span class="desc">— подсчёт импульсов (ISR)</span>
+│   ├── <span class="file">ds18b20.h/cpp</span>       <span class="desc">— датчики температуры</span>
+│   ├── <span class="file">history.h/cpp</span>       <span class="desc">— история в LittleFS</span>
+│   ├── <span class="file">ntp_manager.h/cpp</span>   <span class="desc">— NTP синхронизация</span>
+│   ├── <span class="file">wifi_manager.h/cpp</span>  <span class="desc">— WiFi (AP/STA)</span>
+│   ├── <span class="file">web_server.h/cpp</span>    <span class="desc">— веб-сервер + API + OTA</span>
+│   ├── <span class="file">auth.h/cpp</span>          <span class="desc">— авторизация (сессии)</span>
+│   └── <span class="file">led.h/cpp</span>           <span class="desc">— LED индикация</span>
+└── <span class="dir">data/</span>                   <span class="desc">— веб-интерфейс (LittleFS)</span>
+    ├── <span class="file">index.html</span>          <span class="desc">— главная страница</span>
+    ├── <span class="file">settings.html</span>       <span class="desc">— настройки</span>
+    ├── <span class="file">login.html</span>          <span class="desc">— вход</span>
+    ├── <span class="file">style.css</span>           <span class="desc">— стили</span>
+    ├── <span class="file">app.js</span>              <span class="desc">— JS главной (график, данные)</span>
+    ├── <span class="file">settings.js</span>         <span class="desc">— JS настроек</span>
+    └── <span class="file">version.json</span>        <span class="desc">— версия веб-интерфейса</span>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>Waterius-C3 &middot; Прошивка для ESP32-C3 &middot; Лицензия MIT</p>
+</footer>
+
+</body>
+</html>

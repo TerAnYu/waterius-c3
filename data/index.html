@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+    <title>Waterius-C3</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Waterius-C3 <span id="fwVersion" class="fw-version"></span><span id="webVersion" class="fw-version" style="background:#e8f0fe;color:#5cb85c"></span><span id="deviceTime" class="fw-version" style="background:#f0f0f0;color:#333;margin-left:8px"></span></h1>
+            <nav>
+                <a href="/" class="active">Данные</a>
+                <a href="/settings.html">Настройки</a>
+                <button id="logoutBtn" class="btn-link" style="display:none">Выход</button>
+            </nav>
+        </header>
+
+        <div id="status" class="status-bar">
+            <span id="wifiStatus">--</span> |
+            <span id="uptime">--</span> |
+            RAM: <span id="freeHeap">--</span> |
+            FS: <span id="littlefsFree">--</span>
+        </div>
+
+        <section class="cards" id="counterCards">
+            <!-- Cards generated dynamically by app.js -->
+        </section>
+
+        <section class="section" id="sensorsSection" style="display:none">
+            <h2>Датчики температуры</h2>
+            <div class="sensor-list" id="sensorList"></div>
+        </section>
+
+        <section class="section">
+            <h2>История показаний</h2>
+            <div class="history-controls">
+                <label>Период:
+                    <select id="historyPeriod">
+                        <option value="6">6 часов</option>
+                        <option value="24" selected>24 часа</option>
+                        <option value="72">3 дня</option>
+                        <option value="168">7 дней</option>
+                    </select>
+                </label>
+                <button id="refreshHistory" class="btn">Обновить</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="historyChart" width="800" height="400"></canvas>
+            </div>
+        </section>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>

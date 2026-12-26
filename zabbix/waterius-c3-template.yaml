@@ -1,0 +1,272 @@
+zabbix_export:
+  version: '7.0'
+  templates:
+    -
+      uuid: 9a8f7e6d5c4b4a299807f6e5d4c3b2a1
+      template: 'Waterius C3'
+      name: 'Waterius C3 — impulse counters (ESP32)'
+      description: |
+        Template for Waterius-C3 (ESP32) impulse counter device.
+
+        Requirements:
+        - Firmware >= 0.0.104 (GET /api/data must return counters[] with
+          name, value, impulses, unit, temperature, has_temperature).
+        - Device web authorization disabled, or Zabbix host must be allowed
+          (endpoint /api/data is public when auth_required=false).
+
+        How it works:
+        - One master HTTP item fetches /api/data every minute.
+        - LLD rule (dependent) discovers enabled counters via JavaScript.
+        - Item prototypes (dependent) extract value / impulses / temperature
+          per counter with JSONPath filters by name.
+        - Temperature prototype uses JavaScript preprocessing to discard
+          values when no DS18B20 sensor is bound (instead of LLD filter).
+
+        Set macro {$WATERIUS.URL} to the device address.
+      groups:
+        -
+          name: Templates
+      items:
+        -
+          uuid: a1b2c3d4e5f64a0190abcdef01234501
+          name: 'Waterius: /api/data (raw)'
+          type: HTTP_AGENT
+          key: waterius.data.raw
+          delay: 1m
+          history: 1d
+          trends: '0'
+          value_type: TEXT
+          description: 'Master item — raw JSON from the device. All other items depend on it.'
+          timeout: 10s
+          url: '{$WATERIUS.URL}/api/data'
+          follow_redirects: 'NO'
+          retrieve_mode: BODY
+        -
+          uuid: a1b2c3d4e5f64a0290abcdef01234502
+          name: 'Waterius: uptime'
+          type: DEPENDENT
+          key: waterius.uptime
+          delay: '0'
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: s
+          description: 'Device uptime in seconds'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.uptime
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0390abcdef01234503
+          name: 'Waterius: free heap'
+          type: DEPENDENT
+          key: waterius.free.heap
+          delay: '0'
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'Free heap memory'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.free_heap
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0490abcdef01234504
+          name: 'Waterius: LittleFS free'
+          type: DEPENDENT
+          key: waterius.littlefs.free
+          delay: '0'
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'Free space on LittleFS filesystem'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.littlefs_free
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0590abcdef01234505
+          name: 'Waterius: WiFi RSSI'
+          type: DEPENDENT
+          key: waterius.wifi.rssi
+          delay: '0'
+          history: 7d
+          trends: 90d
+          value_type: FLOAT
+          units: dBm
+          description: 'WiFi signal strength'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.wifi_rssi
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0690abcdef01234506
+          name: 'Waterius: firmware version'
+          type: DEPENDENT
+          key: waterius.firmware
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'Firmware version string'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.firmware
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0790abcdef01234507
+          name: 'Waterius: web version'
+          type: DEPENDENT
+          key: waterius.web.version
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'Web interface version string'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.web
+          master_item:
+            key: waterius.data.raw
+        -
+          uuid: a1b2c3d4e5f64a0890abcdef01234508
+          name: 'Waterius: DS18B20 count'
+          type: DEPENDENT
+          key: waterius.ds18b20.count
+          delay: '0'
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          description: 'Number of connected DS18B20 temperature sensors'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.ds18b20_count
+          master_item:
+            key: waterius.data.raw
+      discovery_rules:
+        -
+          uuid: a1b2c3d4e5f64a1090abcdef01234510
+          name: 'Waterius: counter discovery'
+          type: DEPENDENT
+          key: waterius.counters.discovery
+          delay: '0'
+          description: 'Discovers enabled counters from /api/data (LLD macros: NAME, UNIT, TYPE, HAS_TEMP)'
+          preprocessing:
+            -
+              type: JSONPATH
+              parameters:
+                - $.counters
+            -
+              type: JAVASCRIPT
+              parameters:
+                - |
+                  var counters = JSON.parse(value);
+                  var data = [];
+                  for (var i = 0; i < counters.length; i++) {
+                      var c = counters[i];
+                      data.push({
+                          '{#NAME}': String(c.name),
+                          '{#UNIT}': c.unit ? String(c.unit) : '',
+                          '{#TYPE}': String(c.type),
+                          '{#HAS_TEMP}': (c.has_temperature === true) ? '1' : '0'
+                      });
+                  }
+                  return JSON.stringify({data: data});
+          master_item:
+            key: waterius.data.raw
+          item_prototypes:
+            -
+              uuid: a1b2c3d4e5f64a1190abcdef01234511
+              name: 'Counter {#NAME}: value'
+              type: DEPENDENT
+              key: 'waterius.value[{#NAME}]'
+              delay: '0'
+              history: 30d
+              trends: 365d
+              value_type: FLOAT
+              units: '{#UNIT}'
+              preprocessing:
+                -
+                  type: JSONPATH
+                  parameters:
+                    - '$.counters[?(@.name == "{#NAME}")].value'
+                -
+                  type: JSONPATH
+                  parameters:
+                    - '$[0]'
+              master_item:
+                key: waterius.data.raw
+            -
+              uuid: a1b2c3d4e5f64a1290abcdef01234512
+              name: 'Counter {#NAME}: impulses'
+              type: DEPENDENT
+              key: 'waterius.impulses[{#NAME}]'
+              delay: '0'
+              history: 30d
+              trends: 365d
+              value_type: UNSIGNED
+              description: 'Total impulse count since device setup'
+              preprocessing:
+                -
+                  type: JSONPATH
+                  parameters:
+                    - '$.counters[?(@.name == "{#NAME}")].impulses'
+                -
+                  type: JSONPATH
+                  parameters:
+                    - '$[0]'
+              master_item:
+                key: waterius.data.raw
+            -
+              uuid: a1b2c3d4e5f64a1390abcdef01234513
+              name: 'Counter {#NAME}: temperature'
+              type: DEPENDENT
+              key: 'waterius.temperature[{#NAME}]'
+              delay: '0'
+              history: 30d
+              trends: 365d
+              value_type: FLOAT
+              units: '°C'
+              description: 'DS18B20 sensor bound to this counter. Item becomes unsupported when no sensor is bound.'
+              preprocessing:
+                -
+                  type: JSONPATH
+                  parameters:
+                    - '$.counters[?(@.name == "{#NAME}")].temperature'
+                -
+                  type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var arr = JSON.parse(value);
+                      if (!arr || arr.length === 0 || arr[0] === null || arr[0] === undefined) {
+                          throw new Error('No temperature sensor bound to this counter');
+                      }
+                      return String(arr[0]);
+              master_item:
+                key: waterius.data.raw
+      macros:
+        -
+          macro: '{$WATERIUS.URL}'
+          value: 'http://192.168.4.1'
+          description: 'Base URL of the Waterius-C3 device (no trailing slash)'
